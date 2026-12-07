@@ -1,4 +1,3 @@
-import toast from "react-hot-toast";
 import LoadingSpinner from "../../../components/LoadingSpinner/LoadingSpinner";
 import SectionHeading from "../../../components/SectionHeading/SectionHeading";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
@@ -31,10 +30,8 @@ const MyBookedWorkers = () => {
       const { data } = await axiosSecure.delete(`/booking/${id}`);
       return data;
     },
-    onSuccess: async (data) => {
-      // console.log(data);
+    onSuccess: async () => {
       refetch();
-      //   toast.success("Booking Canceled Successfully");
     },
   });
 
@@ -58,8 +55,7 @@ const MyBookedWorkers = () => {
             icon: "success",
             confirmButtonColor: "#4B0082",
           });
-        } catch (err) {
-          // console.log(err);
+        } catch {
           Swal.fire(
             "Error!",
             "There was an issue deleting the service.",

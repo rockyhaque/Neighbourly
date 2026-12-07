@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { categories } from "../Categories/CategoriesData";
 
 const AddServiceForm = ({ handleSubmit, loading }) => {
@@ -221,6 +222,12 @@ const AddServiceForm = ({ handleSubmit, loading }) => {
       </div>
     </div>
   );
+};
+
+AddServiceForm.propTypes = {
+  handleSubmit: PropTypes.func.isRequired,
+  loading: PropTypes.bool,
+  user: PropTypes.object,
 };
 
 export default AddServiceForm;

@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { motion } from "framer-motion";
 import useAuth from "../../hooks/useAuth";
 import useRole from "../../hooks/useRole";
@@ -31,6 +32,13 @@ const FloatingCard = ({ name, role, image, className }) => (
     </div>
   </motion.div>
 );
+
+FloatingCard.propTypes = {
+  name: PropTypes.string,
+  role: PropTypes.string,
+  image: PropTypes.string,
+  className: PropTypes.string,
+};
 
 const GradientHero = () => {
   const { user } = useAuth();

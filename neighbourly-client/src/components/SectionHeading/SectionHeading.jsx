@@ -1,3 +1,5 @@
+import PropTypes from "prop-types";
+
 const SectionHeading = ({ heading }) => {
   return (
     <div className="relative mx-auto text-center md:w-6/12 my-12">
@@ -16,6 +18,10 @@ const SectionHeading = ({ heading }) => {
       <div className="absolute inset-x-0 bottom-0 transform rotate-[-2deg] opacity-10 bg-gradient-to-r from-sky-400 via-purple-400 to-pink-400 h-10 w-full rounded-full blur-xl"></div>
     </div>
   );
+};
+
+SectionHeading.propTypes = {
+  heading: PropTypes.node,
 };
 
 export default SectionHeading;

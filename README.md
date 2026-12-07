@@ -4,146 +4,113 @@
 
 Effortlessly connect residents with trusted home service providers. Our E-Society Management platform ensures easy access to local experts for plumbing, electrical work, cleaning, and more within the community.
 
-
-
 #### Live URL ➡️ https://neighbourly-beta.web.app
-
-#### Server APIs ➡️ https://neighbourly-server.vercel.app
-
 #### Repository ➡️ https://github.com/rockyhaque/Neighbourly
+#### Frontend ➡️ `neighbourly-client/`
+#### Backend ➡️ `neighbourly-server/`
 
-#### Frontend Repository ➡️ https://github.com/rockyhaque/Neighbourly/tree/main/neighbourly-client
+---
 
-#### Backend Repository ➡️ https://github.com/rockyhaque/Neighbourly/tree/main/neighbourly-server
+### ✅ Pre-seeded Demo Credentials
 
+You can use the one-click demo buttons on the login page or enter these credentials:
 
-<hr>
+#### 👑 Admin Demo
+- **Email:** `admin@neighbourly.bd`
+- **Password:** `Admin@2025`
+- **Role:** `admin`
 
-### ✅Admin Credentials
+#### 🏡 Resident Demo
+- **Email:** `resident@neighbourly.bd`
+- **Password:** `Resident@2025`
+- **Role:** `resident`
 
-Email: 
+#### 🛠️ Worker Demo
+- **Email:** `worker@neighbourly.bd`
+- **Password:** `Worker@2025`
+- **Role:** `worker`
+
+---
+
+### 🚀 Database & Architecture Migration (MongoDB ➡️ PostgreSQL)
+
+The project has been migrated from MongoDB to **PostgreSQL** (powered by Neon Serverless PostgreSQL):
+- **Database Engine:** PostgreSQL 18.6 with connection pooling (`pg.Pool`)
+- **Schema:** Relational tables with JSONB support (`users`, `services`, `bookings`)
+- **Authentication:** Native JWT architecture featuring **Access Tokens** (`15m` expiry) and **Refresh Tokens** (`7d` expiry) with token rotation, revocation, and secure HTTP-only cookies.
+- **Removed Firebase & Google Auth:** Self-contained, secure authentication with `bcryptjs` password hashing and REST API endpoints.
+- **Seeded Datasets:** Automatically initializes tables and seeds sample data for admin, worker, resident, listings, and bookings.
+
+---
+
+### 📦 Setup & Running the Project
+
+#### 1. Backend (`neighbourly-server/`)
+```bash
+cd neighbourly-server
+
+# Copy environment template
+cp .env.example .env
+
+# Install dependencies
+npm install
+
+# Run automated tests (19 integration tests)
+npm test
+
+# Start the server (runs on port 5000)
+npm run dev
 ```
-admin@neighbourly.bd
+
+**Environment Variables (`neighbourly-server/.env`):**
+```env
+PORT=5000
+NODE_ENV=development
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+ACCESS_TOKEN_SECRET=your_jwt_access_token_secret_here
+REFRESH_TOKEN_SECRET=your_jwt_refresh_token_secret_here
+ACCESS_TOKEN_EXPIRES_IN=15m
+REFRESH_TOKEN_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
 ```
 
-Password: 
-```
-Admin@2025
-```
+#### 2. Frontend (`neighbourly-client/`)
+```bash
+cd neighbourly-client
 
-### ✅Resident Credentials
+# Copy environment template
+cp .env.example .env
 
-Email: 
-```
-resident@neighbourly.bd
-```
+# Install dependencies
+npm install
 
-Password: 
-```
-Resident@2025
-```
+# Build production bundle
+npm run build
 
-### ✅Worker Credentials
-
-Email: 
-```
-worker@neighbourly.bd
+# Start development server
+npm run dev
 ```
 
-Password: 
+**Environment Variables (`neighbourly-client/.env`):**
+```env
+VITE_API_URL=http://localhost:5000
+VITE_IMGBB_API_KEY=
 ```
-Worker@2025
+
+---
+
+### 🧪 Integration Testing
+The project includes automated integration tests:
+```bash
+npm --prefix neighbourly-server test
 ```
-<hr>
-
-### Technologies Used in the Project:
-
-Dependencies:
-- React
-- React-DOM 
-- React-Router-DOM 
-- React-Helmet 
-- React-Hook-Form 
-- React-Icons 
-- React-Hot-Toast 
-- React-Spinners 
-- React-Time-Picker 
-- React-Multi-Date-Picker 
-- Tanstack query
-- Axios
-- Firebase 
-- Moment 
-- Moment-Timezone 
-- Date-Fns 
-- Query-String 
-- AOS (Animate On Scroll)
-- Sweetalert2 
-- Prop-Types 
-
-### How It Works:
-
-`For Workers:` They can sign up, create a profile showcasing their skills and will be hired by residents.
-
-`For Residents:` They can post service requests—like needing a plumber or a gardener—and then choose from the workers who apply.
-
-`For Admin:` The admin plays a crucial role in managing everything on the platform. They can approve worker registrations, oversee service requests, and ensure the platform runs smoothly.
-
-### Authentication:
-
-- Users can register as residents.
-
-- Profile creation with email, password, name, and photo upload.
-
-- Login functionality for registered users.
-
-- Google Sign-In feature.
-
-- Secure authentication using JWT (token stored in browser cookies).
-
-### Admin features:
-
-- Manage users 
-
-    - Update
-
-    - Delete User
-
-
-
-### Resident features:
-
-- Worker booking.
-
-- Timer-based status update for worker upon booking confirmation.
-
-- Payment via hand cash.
-
-
-
-### Worker features:
-
-- Accept work requests.
-
-- Add Service
-
-- View added service
-
-- Manage service
-
-    - View who booked
-
-    - Cancle/reject booking
-
-- Timer for current work with end button to calculate and send work duration data to the resident's history (optional).
-
-
-### Worker Details Page:
-
-- Redirect to job details with worker information (Name, Image, Rating, Phone, Address, Description, Experience, etc.) and a "Book Now" form.
-
-- Modal popup on booking with resident's email, non-editable price, and a confirm booking button.
-
-
-### Conclusion:
-
-This project effectively combines a comprehensive set of functionalities to manage service requests between residents and workers within a community. The system is designed with user-friendly features such as conditional navigation, secure authentication, and seamless booking processes. By integrating a timer system for workers and detailed booking histories for residents, the project ensures transparency and efficiency in managing service interactions. With a strong focus on usability and security, this system is well-suited to streamline service management and enhance the overall experience for both residents and workers.
+All 19 test cases verify:
+- Health check & server status
+- Demo account logins (Admin, Resident, Worker)
+- New user registration with password hashing
+- Access token verification and expiration handling
+- Refresh token issuance and rotation
+- Role-Based Access Control (Admin-only and Worker-only route guards)
+- Full CRUD for Services
+- Full CRUD for Bookings
+- Logout token invalidation
