@@ -1,68 +1,50 @@
-# Neighbourly Server Side
+# Neighbourly Server Side (PostgreSQL Edition)
 
 Effortlessly connect residents with trusted home service providers. Our E-Society Management platform ensures easy access to local experts for plumbing, electrical work, cleaning, and more within the community.
 
-
-
 #### Live URL ➡️ https://neighbourly-beta.web.app
-
-#### Server APIs ➡️ https://neighbourly-server.vercel.app
-
 #### Repository ➡️ https://github.com/rockyhaque/Neighbourly
 
-#### Frontend Repository ➡️ https://github.com/rockyhaque/Neighbourly/tree/main/neighbourly-client
+---
 
-#### Backend Repository ➡️ https://github.com/rockyhaque/Neighbourly/tree/main/neighbourly-server
+### ✅ Pre-seeded Demo Credentials
 
-<hr>
+#### 👑 Admin Credentials
+- **Email:** `admin@neighbourly.bd`
+- **Password:** `Admin@2025`
 
-### ✅Admin Credentials
+#### 🏡 Resident Credentials
+- **Email:** `resident@neighbourly.bd`
+- **Password:** `Resident@2025`
 
-Email: 
+#### 🛠️ Worker Credentials
+- **Email:** `worker@neighbourly.bd`
+- **Password:** `Worker@2025`
+
+---
+
+### 🚀 Key Features & Architecture
+- **Database:** PostgreSQL (Neon Serverless)
+- **Authentication:** Native JWT authentication (Access Token + Refresh Token flow)
+- **Password Hashing:** Bcrypt.js with 10 salt rounds
+- **RBAC Middleware:** Role-based access control for Admins, Workers, and Residents
+- **Automatic Migration & Seeder:** Automatically initializes tables and seeds demo accounts
+- **Token Rotation & Revocation:** Secure HTTP-only cookies and database-backed refresh token validation
+
+### 🔑 Environment Configuration (.env)
+```env
+PORT=5000
+NODE_ENV=development
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+ACCESS_TOKEN_SECRET=your_jwt_access_token_secret_here
+REFRESH_TOKEN_SECRET=your_jwt_refresh_token_secret_here
+ACCESS_TOKEN_EXPIRES_IN=15m
+REFRESH_TOKEN_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
 ```
-admin@neighbourly.bd
-```
 
-Password: 
+### 🧪 Running Tests
+```bash
+npm test
 ```
-Admin@2025
-```
-
-### ✅Resident Credentials
-
-Email: 
-```
-resident@neighbourly.bd
-```
-
-Password: 
-```
-Resident@2025
-```
-
-### ✅Worker Credentials
-
-Email: 
-```
-worker@neighbourly.bd
-```
-
-Password: 
-```
-Worker@2025
-```
-<hr>
-
-### Technologies Used in the Project:
-
-Dependencies:
-- Node.js 
-- Express 
-- MongoDB 
-- JWT 
-- Cors 
-- Dotenv 
-- Cookie-Parser
-- Nodemailer 
-
-
+Runs 19 automated integration tests covering the complete authentication, RBAC, service management, and booking lifecycles.

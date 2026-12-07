@@ -3,7 +3,6 @@ import { TbSquareRoundedArrowDownFilled } from "react-icons/tb";
 import { useEffect, useState } from "react";
 import { CgSpinnerTwoAlt } from "react-icons/cg";
 import { IoCheckmarkDoneOutline } from "react-icons/io5";
-import { updateProfile } from "firebase/auth";
 import toast from "react-hot-toast";
 import { Helmet } from "react-helmet";
 import moment from "moment";
@@ -12,7 +11,7 @@ import { imageUpload } from "../../api/utils";
 import LoadingSpinner from "../../components/LoadingSpinner/LoadingSpinner";
 
 const Profile = () => {
-  const { user, loading, setLoading } = useAuth();
+  const { user, loading, setLoading, updateUserProfile } = useAuth();
   const [displayName, setDisplayName] = useState("");
   const [photoURL, setPhotoURL] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
@@ -61,11 +60,8 @@ const Profile = () => {
         setPhotoURL(uploadedPhotoURL);
       }
 
-      // Update the user's profile in Firebase
-      await updateProfile(user, {
-        displayName,
-        photoURL: uploadedPhotoURL,
-      });
+      // Update user profile via backend API
+      await updateUserProfile(displayName, uploadedPhotoURL);
 
       setSuccess("Profile updated successfully! 🥳");
       toast.success("Profile updated successfully! 🥳");

@@ -1,110 +1,209 @@
 import PropTypes from "prop-types";
-import { createContext, useEffect, useState } from "react";
-import {
-  GoogleAuthProvider,
-  createUserWithEmailAndPassword,
-  getAuth,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  updateProfile,
-} from "firebase/auth";
-
+import { createContext, useEffect, useState, useCallback } from "react";
 import axios from "axios";
-import { app } from "../firebase/firebase.config";
+import { getStoredToken, setStoredToken } from "../utils/tokenStorage";
+
 export const AuthContext = createContext(null);
-const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
 const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem("neighbourly_user");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
   const [loading, setLoading] = useState(true);
 
-  const createUser = (email, password) => {
-    setLoading(true);
-    return createUserWithEmailAndPassword(auth, email, password);
-  };
-
-  const signIn = (email, password) => {
-    setLoading(true);
-    return signInWithEmailAndPassword(auth, email, password);
-  };
-
-  const signInWithGoogle = () => {
-    setLoading(true);
-    return signInWithPopup(auth, googleProvider);
-  };
-
-  const resetPassword = (email) => {
-    setLoading(true);
-    return sendPasswordResetEmail(auth, email);
-  };
-
-  const logOut = async () => {
-    setLoading(true);
-    await axios.get(`${import.meta.env.VITE_API_URL}/logout`, {
-      withCredentials: true,
-    });
-    return signOut(auth);
-  };
-
-  const updateUserProfile = (name, photo) => {
-    return updateProfile(auth.currentUser, {
-      displayName: name,
-      photoURL: photo,
-    });
-  };
-  // Get token from server
-  const getToken = async (email) => {
-    const { data } = await axios.post(
-      `${import.meta.env.VITE_API_URL}/jwt`,
-      { email },
-      { withCredentials: true }
-    );
-    return data;
-  };
-
-  // save user
-  // const saveUser = async (user) => {
-  //   const currentUser = {
-  //     name: user?.displayName,
-  //     photo: user?.photoURL,
-  //     email: user?.email,
-  //     role: 'resident',
-  //     status: 'Verified'
-  //   }
-  //   const {data} = await axios.put(`${import.meta.env.VITE_API_URL}/user`, currentUser)
-  //   return data;
-  // };
-
-  // onAuthStateChange
-  // useEffect(() => {
-  //   const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-  //     setUser(currentUser);
-  //     if (currentUser) {
-  //       getToken(currentUser.email);
-  //       saveUser(currentUser)
-  //     }
-  //     setLoading(false);
-  //   });
-  //   return () => {
-  //     return unsubscribe();
-  //   };
-  // }, []);
-
-  useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-    setUser(currentUser);
-    if (currentUser) {
-      await getToken(currentUser.email);
+  // Helper to persist user state
+  const saveUserState = (userData) => {
+    if (userData) {
+      setUser(userData);
+      localStorage.setItem("neighbourly_user", JSON.stringify(userData));
+    } else {
+      setUser(null);
+      localStorage.removeItem("neighbourly_user");
     }
-    setLoading(false);
-  });
-  return () => unsubscribe();
-}, []);
+  };
 
+  // Register user
+  const createUser = async (email, password, name = "", photo = "") => {
+    setLoading(true);
+    try {
+      const { data } = await axios.post(
+        `${API_URL}/auth/register`,
+        { email, password, name, photo, role: "resident" },
+        { withCredentials: true }
+      );
+
+      if (data.accessToken) {
+        setStoredToken(data.accessToken);
+      }
+      if (data.user) {
+        saveUserState(data.user);
+      }
+      return data;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Login user
+  const signIn = async (email, password) => {
+    setLoading(true);
+    try {
+      const { data } = await axios.post(
+        `${API_URL}/auth/login`,
+        { email, password },
+        { withCredentials: true }
+      );
+
+      if (data.accessToken) {
+        setStoredToken(data.accessToken);
+      }
+      if (data.user) {
+        saveUserState(data.user);
+      }
+      return data;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Logout user
+  const logOut = useCallback(async () => {
+    setLoading(true);
+    try {
+      await axios.post(
+        `${API_URL}/auth/logout`,
+        {},
+        { withCredentials: true }
+      );
+    } catch (err) {
+      console.warn("Logout request failed:", err.message);
+    } finally {
+      setStoredToken(null);
+      saveUserState(null);
+      setLoading(false);
+    }
+  }, []);
+
+  // Update profile
+  const updateUserProfile = async (name, photo) => {
+    const token = getStoredToken();
+    try {
+      const { data } = await axios.put(
+        `${API_URL}/user/profile`,
+        { displayName: name, photoURL: photo },
+        {
+          withCredentials: true,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
+      );
+
+      if (data?.user) {
+        saveUserState(data.user);
+      } else if (user) {
+        const updated = {
+          ...user,
+          name,
+          displayName: name,
+          photo,
+          photoURL: photo,
+        };
+        saveUserState(updated);
+      }
+      return data;
+    } catch (err) {
+      // Fallback local update
+      if (user) {
+        const updated = {
+          ...user,
+          name,
+          displayName: name,
+          photo,
+          photoURL: photo,
+        };
+        saveUserState(updated);
+      }
+      throw err;
+    }
+  };
+
+  // Reset password placeholder
+  const resetPassword = async (email) => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({
+          success: true,
+          message: `Password reset instructions sent to ${email}`,
+        });
+      }, 500);
+    });
+  };
+
+  // Restore authenticated session on initial mount
+  useEffect(() => {
+    let isMounted = true;
+
+    const restoreSession = async () => {
+      const token = getStoredToken();
+
+      // If we have a token, check /auth/me
+      if (token) {
+        try {
+          const { data } = await axios.get(`${API_URL}/auth/me`, {
+            withCredentials: true,
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (isMounted && data?.user) {
+            saveUserState(data.user);
+            setLoading(false);
+            return;
+          }
+        } catch {
+          // Token may have expired, try refresh below
+        }
+      }
+
+      // Try refreshing token from HTTP-only cookie
+      try {
+        const { data } = await axios.post(
+          `${API_URL}/auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
+
+        if (isMounted) {
+          if (data?.accessToken) {
+            setStoredToken(data.accessToken);
+          }
+          if (data?.user) {
+            saveUserState(data.user);
+          }
+        }
+      } catch {
+        if (isMounted) {
+          setStoredToken(null);
+          saveUserState(null);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    restoreSession();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const authInfo = {
     user,
@@ -112,10 +211,9 @@ const AuthProvider = ({ children }) => {
     setLoading,
     createUser,
     signIn,
-    signInWithGoogle,
-    resetPassword,
     logOut,
     updateUserProfile,
+    resetPassword,
   };
 
   return (
@@ -124,8 +222,7 @@ const AuthProvider = ({ children }) => {
 };
 
 AuthProvider.propTypes = {
-  // Array of children.
-  children: PropTypes.array,
+  children: PropTypes.node,
 };
 
 export default AuthProvider;

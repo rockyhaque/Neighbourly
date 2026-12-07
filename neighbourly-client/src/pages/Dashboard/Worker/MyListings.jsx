@@ -76,8 +76,7 @@ const MyListings = () => {
       const { data } = await axiosSecure.delete(`/service/${id}`);
       return data;
     },
-    onSuccess: (data) => {
-      // console.log(data);
+    onSuccess: () => {
       refetch();
       toast.success("Service Deleted Successfully");
     },
@@ -103,8 +102,7 @@ const MyListings = () => {
             icon: "success",
             confirmButtonColor: "#4B0082",
           });
-        } catch (err) {
-          // console.log(err);
+        } catch {
           Swal.fire(
             "Error!",
             "There was an issue deleting the service.",

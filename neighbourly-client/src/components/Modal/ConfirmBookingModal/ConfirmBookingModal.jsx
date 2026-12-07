@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { useState } from "react";
 import { TbCoinTaka } from "react-icons/tb";
 import useAuth from "./../../../hooks/useAuth";
@@ -81,6 +82,13 @@ const ConfirmBookingModal = ({ service, worker, onConfirm, onClose }) => {
       </div>
     </div>
   );
+};
+
+ConfirmBookingModal.propTypes = {
+  service: PropTypes.object,
+  worker: PropTypes.object,
+  onConfirm: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired,
 };
 
 export default ConfirmBookingModal;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import SectionTitle from '../SectionTitle/SectionTitle';
 
-const FAQ = () => {
+export default function FAQ() {
   const [activeIndex, setActiveIndex] = useState(null);
 
   const toggleFAQ = (index) => {
@@ -62,6 +62,4 @@ const FAQ = () => {
       </div>
     </section>
   );
-};
-
-export default FAQ;
+}

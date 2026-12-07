@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
@@ -135,6 +136,10 @@ const ServiceTableRow = ({ service }) => {
       </tr>
     </tbody>
   );
+};
+
+ServiceTableRow.propTypes = {
+  service: PropTypes.object,
 };
 
 export default ServiceTableRow;
